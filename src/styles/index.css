@@ -38,3 +38,16 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}.lock{align-items
 100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
 }
 @media(prefers-reduced-motion:reduce){.issy-toast{animation:none!important}}
+
+.message-list{display:flex;flex-direction:column}
+.message-person{display:flex;align-items:center;gap:11px;width:100%;padding:12px 2px;border-bottom:1px solid #ffffff18;text-align:left;min-height:70px}
+.message-person.featured{cursor:pointer}
+.message-person.unavailable{cursor:default;opacity:.78}
+.message-avatar{width:43px;height:43px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#57505a,#29252d);font-weight:600;color:#fff}
+.message-avatar.issy-avatar{background:linear-gradient(145deg,#a8324d,#4a101e);font-family:Georgia,serif;font-size:20px}
+.message-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.message-copy b{font-size:15px;font-weight:600}
+.message-copy small{font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.message-meta{align-self:flex-start;display:flex;align-items:center;gap:6px;color:#888;font-size:11px;white-space:nowrap}
+.message-meta i:not(.message-badge){font-style:normal;font-size:22px;color:#666;line-height:14px}
+.message-badge{font-style:normal;background:#a8324d;color:white;border-radius:20px;padding:1px 6px}
