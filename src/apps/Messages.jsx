@@ -10,8 +10,7 @@ const people=[
 ];
 const autoText='i miss you more, wait for me okay';
 const keyboardRows=['qwertyuiop','asdfghjkl','⇧zxcvbnm⌫'];
-export default function Messages(){const [open,setOpen]=useState(false),[keyboard,setKeyboard]=useState(false),[typing,setTyping]=useState(false),[typedCount,setTypedCount]=useState(0),[sent,setSent]=useState(()=>localStorage.getItem('issy-reply-sent')==='true'),end=useRef();
-useEffect(()=>{if(sent)localStorage.setItem('issy-reply-sent','true')},[sent]);
+export default function Messages(){const [open,setOpen]=useState(false),[keyboard,setKeyboard]=useState(false),[typing,setTyping]=useState(false),[typedCount,setTypedCount]=useState(0),[sent,setSent]=useState(false),end=useRef();
 useEffect(()=>{end.current?.scrollIntoView({behavior:'smooth',block:'end'})},[open,sent]);
 useEffect(()=>{if(!typing)return;const timer=setInterval(()=>setTypedCount(n=>{if(n+1>=autoText.length){setTyping(false);return autoText.length}return n+1}),75);return()=>clearInterval(timer)},[typing]);
 useEffect(()=>{if(typedCount!==autoText.length||sent)return;const timer=setTimeout(()=>{setSent(true);setKeyboard(false)},850);return()=>clearTimeout(timer)},[typedCount,sent]);
