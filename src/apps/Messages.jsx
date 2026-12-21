@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect} from 'react';import {ArrowUp} from 'lucide-react';
 import {Page,Row,useStored} from '../components/ui';import chat from '../data/messages';
-export default function Messages({cfg}){const [open,setOpen]=useState(false),[sent,setSent]=useStored('sent',[]),[t,setT]=useState(''),end=useRef();
+export default function Messages({cfg}){const [open,setOpen]=useState(true),[sent,setSent]=useStored('sent',[]),[t,setT]=useState(''),end=useRef();
 useEffect(()=>end.current?.scrollIntoView(),[open,sent]);
 if(!open)return <Page title="Messages"><Row onClick={()=>setOpen(true)} right="now">Issy &lt;3<small>i miss youuu so much</small></Row></Page>;
 return <Page title="Issy <3" back="Messages" onBack={()=>setOpen(false)}><div className="chat">
