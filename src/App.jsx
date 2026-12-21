@@ -5,7 +5,7 @@ import Messages from './apps/Messages';import Photos from './apps/Photos';import
 import {Notes,Calendar,FaceTime,Health,Weather,Settings} from './apps/Simple';
 const APPS={messages:['Messages',MessageCircle,'#761D32',Messages],photos:['Photos',Image,'#8d5360',Photos],music:['Music',Music,'#A8324D',MusicApp],notes:['Notes',StickyNote,'#8a7452',Notes],calendar:['Calendar',CalendarDays,'#4A101E',Calendar],facetime:['FaceTime',Video,'#3f5c4c',FaceTime],health:['Health',HeartPulse,'#96364f',Health],clock:['Clock',Clock3,'#222',Clock],weather:['Weather',CloudSun,'#3b4a68',Weather],settings:['Settings',Gear,'#55545a',Settings]};
 const DOCK=['messages','facetime','photos','music'],PAGES=[['notes','calendar','health','clock','weather','settings']];
-const DEF={wall:'Velvet',name:config.deviceName,big:false,notify:true,wifi:true,plane:false,focus:false,bright:100,vol:70,edgeBack:true};
+const DEF={wall:'Velvet',name:config.deviceName,big:false,notify:true,wifi:true,plane:false,focus:false,bright:100,vol:70};
 function Cam({close}){const v=useRef(),[err,setErr]=useState(false);useEffect(()=>{let s,dead;navigator.mediaDevices?.getUserMedia({video:true}).then(x=>{s=x;if(dead)x.getTracks().forEach(t=>t.stop());else v.current.srcObject=x}).catch(()=>setErr(true))??setErr(true);return()=>{dead=true;s?.getTracks().forEach(t=>t.stop())}},[]);
 return <div className="viewer">{err?<p>Camera unavailable. Allow access in your browser to use it.</p>:<video ref={v} autoPlay playsInline muted/>}<button onClick={close}>Close camera</button></div>}
 export default function App(){const [st,setSt]=useStored('settings',DEF),s={...DEF,...st},set=o=>setSt({...s,...o});
