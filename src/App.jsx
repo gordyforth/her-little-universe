@@ -13,8 +13,9 @@ const [locked,setLocked]=useState(true),[pad,setPad]=useState(false),[pin,setPin
 const [alarms,setAlarms]=useStored('alarms',[]),[timer,setTimer]=useStored('timer',0),now=useNow(),date=new Date(now),player=usePlayer(s.vol),drag=useRef(0),rang=useRef('');
 const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const edgeStart=useRef(null);
-const handleTouchStart=e=>{const t=e.touches[0];edgeStart.current={x:t.clientX,y:t.clientY};};
-const handleTouchEnd=e=>{if(!s.edgeBack||locked||!edgeStart.current)return;const t=e.changedTouches[0],dx=t.clientX-edgeStart.current.x,dy=t.clientY-edgeStart.current.y,edge=edgeStart.current.x<26||edgeStart.current.x>window.innerWidth-26;edgeStart.current=null;if(edge&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3){if(app)setApp(null);else if(panel)setPanel(null);}};
+const edgeDown=e=>{if(!s.edgeBack||locked)return;e.preventDefault();edgeStart.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);};
+const edgeUp=e=>{const start=edgeStart.current;if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;edgeStart.current=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){if(app)setApp(null);else if(panel)setPanel(null);}};
+const edgeCancel=()=>{edgeStart.current=null;};
 useEffect(()=>{navigator.getBattery?.().then(b=>{const u=()=>setBatt(Math.round(b.level*100));u();b.onlevelchange=u})},[]);
 useEffect(()=>{const a=alarms.find(x=>x.on&&x.at===time);if(a&&rang.current!==time){rang.current=time;setAlert('Alarm '+a.at)}if(timer&&now>=timer){setTimer(0);setAlert('Timer finished')}},[now]);
 const open=id=>{setApp(id);setPanel(null);setRecents(r=>[id,...r.filter(x=>x!==id)])};
@@ -25,7 +26,7 @@ const notes=s.notify&&!s.focus?config.notifications.filter((_,i)=>!dismissed.inc
 const Icon=id=>{const [name,I,c]=APPS[id];return <button className="app" key={id} onClick={()=>open(id)}><span style={{background:c}}><I/></span>{name}</button>};
 const Notes_=()=>notes.map(n=><button className="notif" key={n.title} onClick={()=>{if(locked)setPad(true);else{setDismissed(d=>[...d,config.notifications.indexOf(n)]);open(n.app)}}}><b>{n.title}</b><span>{n.body}</span></button>);
 const A=app&&APPS[app][3];
-return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:config.wallpapers[s.wall]||config.wallpapers.Velvet}} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:config.wallpapers[s.wall]||config.wallpapers.Velvet}}>
 <header><button onClick={()=>setPanel(panel==='nc'?null:'nc')} aria-label="Notification Center">{time}</button><div className="island">{player.playing&&'♪'}</div>
 <button onClick={()=>setPanel(panel==='cc'?null:'cc')} aria-label="Control Center">{s.plane?<Plane size={14}/>:<><Signal size={14}/>{s.wifi&&<Wifi size={14}/>}</>}<span className="batt">{batt}</span></button></header>
 {locked?<section className="lock" onPointerDown={down} onPointerUp={e=>moved(e)>60&&setPad(true)}>
@@ -42,4 +43,4 @@ app?<section className="window" key={app}><A cfg={{...config}} player={player} s
 {alert&&<button className="notif toast" onClick={()=>setAlert(null)}><b>{alert}</b><span>Tap to dismiss</span></button>}
 {cam&&<Cam close={()=>setCam(false)}/>}
 {!locked&&<button className="homebar" aria-label="Home. Swipe up higher for app switcher" onPointerDown={e=>{down(e);e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(moved(e)>70)setPanel('sw');else{setApp(null);setPanel(null)}}} onKeyDown={e=>e.key==='Enter'&&setApp(null)}/>}
-{torch&&<div className="torch"/>}<div className="dim" style={{opacity:(100-s.bright)/100}}/></div></main>}
+{!locked&&s.edgeBack&&(app||panel)&&<><div className="edge-back edge-left" onPointerDown={edgeDown} onPointerUp={edgeUp} onPointerCancel={edgeCancel}/><div className="edge-back edge-right" onPointerDown={edgeDown} onPointerUp={edgeUp} onPointerCancel={edgeCancel}/></>}{torch&&<div className="torch"/>}<div className="dim" style={{opacity:(100-s.bright)/100}}/></div></main>}
