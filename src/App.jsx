@@ -11,7 +11,10 @@ return <div className="viewer">{err?<p>Camera unavailable. Allow access in your 
 export default function App(){const [st,setSt]=useStored('settings',DEF),s={...DEF,...st},set=o=>setSt({...s,...o});
 const [locked,setLocked]=useState(true),[pad,setPad]=useState(false),[pin,setPin]=useState(''),[bad,setBad]=useState(false),[app,setApp]=useState(null),[recents,setRecents]=useState([]),[panel,setPanel]=useState(null),[torch,setTorch]=useState(false),[cam,setCam]=useState(false),[batt,setBatt]=useState(100),[alert,setAlert]=useState(null),[dismissed,setDismissed]=useState([]);
 const [alarms,setAlarms]=useStored('alarms',[]),[timer,setTimer]=useStored('timer',0),now=useNow(),date=new Date(now),player=usePlayer(s.vol),drag=useRef(0),rang=useRef('');
-const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});\nconst edgeStart=useRef(null);\nconst handleTouchStart=e=>{const t=e.touches[0];edgeStart.current={x:t.clientX,y:t.clientY};};\nconst handleTouchEnd=e=>{if(!s.edgeBack||locked||!edgeStart.current)return;const t=e.changedTouches[0],dx=t.clientX-edgeStart.current.x,dy=t.clientY-edgeStart.current.y,edge=edgeStart.current.x<26||edgeStart.current.x>window.innerWidth-26;edgeStart.current=null;if(edge&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3){if(app)setApp(null);else if(panel)setPanel(null);}};
+const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const edgeStart=useRef(null);
+const handleTouchStart=e=>{const t=e.touches[0];edgeStart.current={x:t.clientX,y:t.clientY};};
+const handleTouchEnd=e=>{if(!s.edgeBack||locked||!edgeStart.current)return;const t=e.changedTouches[0],dx=t.clientX-edgeStart.current.x,dy=t.clientY-edgeStart.current.y,edge=edgeStart.current.x<26||edgeStart.current.x>window.innerWidth-26;edgeStart.current=null;if(edge&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3){if(app)setApp(null);else if(panel)setPanel(null);}};
 useEffect(()=>{navigator.getBattery?.().then(b=>{const u=()=>setBatt(Math.round(b.level*100));u();b.onlevelchange=u})},[]);
 useEffect(()=>{const a=alarms.find(x=>x.on&&x.at===time);if(a&&rang.current!==time){rang.current=time;setAlert('Alarm '+a.at)}if(timer&&now>=timer){setTimer(0);setAlert('Timer finished')}},[now]);
 const open=id=>{setApp(id);setPanel(null);setRecents(r=>[id,...r.filter(x=>x!==id)])};
