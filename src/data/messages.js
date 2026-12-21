@@ -34,5 +34,6 @@ export default [
 ['me','deal.'],
 ['her','how are you feeling today? anything on your mind? you can tell me, you know that right'],
 ['me','im okay. just miss you a little'],
-['her','only a little? because i miss youuu so much. come here so i can kiss you. ♡']
+['her','come here so i can kiss you. ♡'],
+['her','i miss youuu so much.']
 ];
