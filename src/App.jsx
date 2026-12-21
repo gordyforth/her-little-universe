@@ -25,7 +25,7 @@ const A=app&&APPS[app][3];
 return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:config.wallpapers[s.wall]||config.wallpapers.Velvet}}>
 <header><button onClick={()=>setPanel(panel==='nc'?null:'nc')} aria-label="Notification Center">{time}</button><div className="island">{player.playing&&'♪'}</div>
 <button onClick={()=>setPanel(panel==='cc'?null:'cc')} aria-label="Control Center">{s.plane?<Plane size={14}/>:<><Signal size={14}/>{s.wifi&&<Wifi size={14}/>}</>}<span className="batt">{batt}</span></button></header>
-{locked?<section className="lock" onPointerDown={down} onPointerUp={e=>moved(e)>60&&setPad(true)}>
+{locked?<section className={"lock "+(pad?"pin-stage":"screen-stage")} onPointerDown={down} onPointerUp={e=>moved(e)>60&&setPad(true)}>
 {!pad?<><div className="lock-photo"/><div className="lock-shade"/><div className="lock-content"><Lock size={18}/><p>{date.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})}</p><div className="clock">{time}</div><a className="lock-song" href="https://www.youtube.com/watch?v=tGv7CUutzqU" target="_blank" rel="noreferrer"><span>♫ MUSIC · NOW PLAYING</span><b>About You</b><small>The 1975</small><strong>▶</strong></a><Notes_/><button className="unlock" onClick={()=>setPad(true)}>Swipe up to unlock</button></div>
 <div className="split shortcuts"><button aria-label="Flashlight" className={torch?'on':''} onClick={()=>setTorch(!torch)}><Flashlight/></button><button aria-label="Camera" onClick={()=>setCam(true)}><Camera/></button></div></>:
 <><p>{bad?'Wrong passcode. Try again.':'Enter passcode'}</p><div className={'dots'+(bad?' shake':'')}>{[0,1,2,3].map(i=><i key={i} className={i<pin.length?'on':''}/>)}</div>

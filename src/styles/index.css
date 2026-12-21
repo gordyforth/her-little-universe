@@ -51,3 +51,41 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}.lock{align-items
 .message-meta{align-self:flex-start;display:flex;align-items:center;gap:6px;color:#888;font-size:11px;white-space:nowrap}
 .message-meta i:not(.message-badge){font-style:normal;font-size:22px;color:#666;line-height:14px}
 .message-badge{font-style:normal;background:#a8324d;color:white;border-radius:20px;padding:1px 6px}
+
+/* Soft iOS-style glass surfaces */
+.notif,.lock-song,.keys button,.dots i,.panel,.shortcuts button{
+  -webkit-backdrop-filter:blur(22px) saturate(155%);
+  backdrop-filter:blur(22px) saturate(155%);
+}
+.lock-content>.notif{
+  background:linear-gradient(135deg,rgba(255,255,255,.19),rgba(255,255,255,.075))!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.18)!important;
+}
+.lock-song{
+  background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.07))!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.2)!important;
+}
+.keys button{
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.09))!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(0,0,0,.12);
+}
+.keys button:active{background:rgba(255,255,255,.32)!important;transform:scale(.94)}
+.dots i{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 8px #0003}
+.panel{background:rgba(20,12,18,.68)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 36px #0005}
+.shortcuts button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 #ffffff22}
+.lock.screen-stage .lock-content{animation:lock-screen-in .48s ease both}
+.lock.pin-stage{background:rgba(13,8,13,.35)}
+.lock.pin-stage:before{content:"";position:absolute;inset:-12px -20px;z-index:-1;background:rgba(13,8,13,.38);-webkit-backdrop-filter:blur(18px) brightness(.72);backdrop-filter:blur(18px) brightness(.72);animation:pin-glass-in .55s ease both}
+.lock.pin-stage>.lock-content,.lock.pin-stage>.lock-photo,.lock.pin-stage>.lock-shade,.lock.pin-stage>.shortcuts{display:none}
+.lock.pin-stage>p,.lock.pin-stage>.dots,.lock.pin-stage>.keys,.lock.pin-stage>button:not(.notif){
+  position:relative;z-index:2;animation:pin-content-in .52s cubic-bezier(.2,.8,.2,1) both;
+}
+.lock.pin-stage>p{animation-delay:.04s}
+.lock.pin-stage>.dots{animation-delay:.1s}
+.lock.pin-stage>.keys{animation-delay:.16s}
+@keyframes pin-glass-in{from{opacity:0;backdrop-filter:blur(0) brightness(1)}to{opacity:1;backdrop-filter:blur(18px) brightness(.72)}}
+@keyframes pin-content-in{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes lock-screen-in{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
