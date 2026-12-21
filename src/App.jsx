@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef} from 'react';
-import {MessageCircle,Image,Music,StickyNote,CalendarDays,Video,HeartPulse,Clock3,CloudSun,Settings as Gear,Wifi,Signal,Plane,Moon,Flashlight,Camera,Delete,Lock,Sun,Volume2} from 'lucide-react';
+import {MessageCircle,Image,Music,StickyNote,CalendarDays,Video,HeartPulse,Clock3,CloudSun,Settings as Gear,Wifi,Signal,Plane,Moon,Flashlight,Camera,Delete,Lock,Sun,Volume2,ChevronLeft} from 'lucide-react';
 import config from './data/config';import {useStored,useNow} from './components/ui';import usePlayer from './components/usePlayer';
 import Messages from './apps/Messages';import Photos from './apps/Photos';import MusicApp from './apps/Music';import Clock from './apps/Clock';
 import {Notes,Calendar,FaceTime,Health,Weather,Settings} from './apps/Simple';
@@ -12,10 +12,6 @@ export default function App(){const [st,setSt]=useStored('settings',DEF),s={...D
 const [locked,setLocked]=useState(true),[pad,setPad]=useState(false),[pin,setPin]=useState(''),[bad,setBad]=useState(false),[app,setApp]=useState(null),[recents,setRecents]=useState([]),[panel,setPanel]=useState(null),[torch,setTorch]=useState(false),[cam,setCam]=useState(false),[batt,setBatt]=useState(100),[alert,setAlert]=useState(null),[dismissed,setDismissed]=useState([]);
 const [alarms,setAlarms]=useStored('alarms',[]),[timer,setTimer]=useStored('timer',0),now=useNow(),date=new Date(now),player=usePlayer(s.vol),drag=useRef(0),rang=useRef('');
 const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-const edgeStart=useRef(null);
-const edgeDown=e=>{if(!s.edgeBack||locked)return;e.preventDefault();edgeStart.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);};
-const edgeUp=e=>{const start=edgeStart.current;if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;edgeStart.current=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){if(app)setApp(null);else if(panel)setPanel(null);}};
-const edgeCancel=()=>{edgeStart.current=null;};
 useEffect(()=>{navigator.getBattery?.().then(b=>{const u=()=>setBatt(Math.round(b.level*100));u();b.onlevelchange=u})},[]);
 useEffect(()=>{const a=alarms.find(x=>x.on&&x.at===time);if(a&&rang.current!==time){rang.current=time;setAlert('Alarm '+a.at)}if(timer&&now>=timer){setTimer(0);setAlert('Timer finished')}},[now]);
 const open=id=>{setApp(id);setPanel(null);setRecents(r=>[id,...r.filter(x=>x!==id)])};
@@ -34,7 +30,7 @@ return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:
 <div className="split shortcuts"><button aria-label="Flashlight" className={torch?'on':''} onClick={()=>setTorch(!torch)}><Flashlight/></button><button aria-label="Camera" onClick={()=>setCam(true)}><Camera/></button></div></>:
 <><p>{bad?'Wrong passcode. Try again.':'Enter passcode'}</p><div className={'dots'+(bad?' shake':'')}>{[0,1,2,3].map(i=><i key={i} className={i<pin.length?'on':''}/>)}</div>
 <div className="keys">{[1,2,3,4,5,6,7,8,9,'',0].map((n,i)=><button key={i} disabled={n===''} onClick={()=>press(n)}>{n}</button>)}<button aria-label="Delete" onClick={()=>setPin(pin.slice(0,-1))}><Delete/></button></div><button onClick={()=>{setPad(false);setPin('')}}>Cancel</button></>}</section>:
-app?<section className="window" key={app}><A cfg={{...config}} player={player} s={s} set={set} alarms={alarms} setAlarms={setAlarms} timer={timer} setTimer={setTimer} reset={()=>{localStorage.clear();location.reload()}}/></section>:
+app?<section className="window" key={app}><button className="phone-back" onClick={()=>setApp(null)}><ChevronLeft size={19}/> Back</button><A cfg={{...config}} player={player} s={s} set={set} alarms={alarms} setAlarms={setAlarms} timer={timer} setTimer={setTimer} reset={()=>{localStorage.clear();location.reload()}}/></section>:
 <section className="home"><div className="pages">{PAGES.map((p,i)=><div key={i}><p className="love">{s.name}</p><div className="icons">{p.map(Icon)}</div></div>)}<div><p className="love">{config.you} & {config.her}</p><button className="notif" onClick={()=>open('notes')}><b>For you</b><span>Open when you miss me.</span></button></div></div><div className="dotsrow">Swipe for more</div><div className="dock">{DOCK.map(Icon)}</div></section>}
 {panel==='cc'&&<div className="panel"><div className="tiles">{[['Airplane',Plane,s.plane,()=>set({plane:!s.plane})],['Wi-Fi',Wifi,s.wifi,()=>set({wifi:!s.wifi})],['Focus',Moon,s.focus,()=>set({focus:!s.focus})],['Torch',Flashlight,torch,()=>setTorch(!torch)],['Lock',Lock,false,lock]].map(([n,I,on,fn])=><button key={n} className={on?'on':''} onClick={fn}><I/>{n}</button>)}</div>
 <label><Sun/><input type="range" min="40" max="100" value={s.bright} onChange={e=>set({bright:+e.target.value})} aria-label="Brightness"/></label><label><Volume2/><input type="range" value={s.vol} onChange={e=>set({vol:+e.target.value})} aria-label="Volume"/></label><button onClick={()=>setPanel(null)}>Close</button></div>}
@@ -43,4 +39,4 @@ app?<section className="window" key={app}><A cfg={{...config}} player={player} s
 {alert&&<button className="notif toast" onClick={()=>setAlert(null)}><b>{alert}</b><span>Tap to dismiss</span></button>}
 {cam&&<Cam close={()=>setCam(false)}/>}
 {!locked&&<button className="homebar" aria-label="Home. Swipe up higher for app switcher" onPointerDown={e=>{down(e);e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(moved(e)>70)setPanel('sw');else{setApp(null);setPanel(null)}}} onKeyDown={e=>e.key==='Enter'&&setApp(null)}/>}
-{!locked&&s.edgeBack&&(app||panel)&&<><div className="edge-back edge-left" onPointerDown={edgeDown} onPointerUp={edgeUp} onPointerCancel={edgeCancel}/><div className="edge-back edge-right" onPointerDown={edgeDown} onPointerUp={edgeUp} onPointerCancel={edgeCancel}/></>}{torch&&<div className="torch"/>}<div className="dim" style={{opacity:(100-s.bright)/100}}/></div></main>}
+{torch&&<div className="torch"/>}<div className="dim" style={{opacity:(100-s.bright)/100}}/></div></main>}
