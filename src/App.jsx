@@ -5,13 +5,13 @@ import Messages from './apps/Messages';import Photos from './apps/Photos';import
 import {Notes,Calendar,FaceTime,Health,Weather,Settings} from './apps/Simple';
 const APPS={messages:['Messages',MessageCircle,'#761D32',Messages],photos:['Photos',Image,'#8d5360',Photos],music:['Music',Music,'#A8324D',MusicApp],notes:['Notes',StickyNote,'#8a7452',Notes],calendar:['Calendar',CalendarDays,'#4A101E',Calendar],facetime:['FaceTime',Video,'#3f5c4c',FaceTime],health:['Health',HeartPulse,'#96364f',Health],clock:['Clock',Clock3,'#222',Clock],weather:['Weather',CloudSun,'#3b4a68',Weather],settings:['Settings',Gear,'#55545a',Settings]};
 const DOCK=['messages','facetime','photos','music'],PAGES=[['notes','calendar','health','clock','weather','settings']];
-const DEF={wall:'Velvet',name:config.deviceName,big:false,notify:true,wifi:true,plane:false,focus:false,bright:100,vol:70};
+const DEF={wall:'Velvet',name:config.deviceName,big:false,notify:true,wifi:true,plane:false,focus:false,bright:100,vol:70,edgeBack:true};
 function Cam({close}){const v=useRef(),[err,setErr]=useState(false);useEffect(()=>{let s,dead;navigator.mediaDevices?.getUserMedia({video:true}).then(x=>{s=x;if(dead)x.getTracks().forEach(t=>t.stop());else v.current.srcObject=x}).catch(()=>setErr(true))??setErr(true);return()=>{dead=true;s?.getTracks().forEach(t=>t.stop())}},[]);
 return <div className="viewer">{err?<p>Camera unavailable. Allow access in your browser to use it.</p>:<video ref={v} autoPlay playsInline muted/>}<button onClick={close}>Close camera</button></div>}
 export default function App(){const [st,setSt]=useStored('settings',DEF),s={...DEF,...st},set=o=>setSt({...s,...o});
 const [locked,setLocked]=useState(true),[pad,setPad]=useState(false),[pin,setPin]=useState(''),[bad,setBad]=useState(false),[app,setApp]=useState(null),[recents,setRecents]=useState([]),[panel,setPanel]=useState(null),[torch,setTorch]=useState(false),[cam,setCam]=useState(false),[batt,setBatt]=useState(100),[alert,setAlert]=useState(null),[dismissed,setDismissed]=useState([]);
 const [alarms,setAlarms]=useStored('alarms',[]),[timer,setTimer]=useStored('timer',0),now=useNow(),date=new Date(now),player=usePlayer(s.vol),drag=useRef(0),rang=useRef('');
-const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});\nconst edgeStart=useRef(null);\nconst handleTouchStart=e=>{const t=e.touches[0];edgeStart.current={x:t.clientX,y:t.clientY};};\nconst handleTouchEnd=e=>{if(!s.edgeBack||locked||!edgeStart.current)return;const t=e.changedTouches[0],dx=t.clientX-edgeStart.current.x,dy=t.clientY-edgeStart.current.y,edge=edgeStart.current.x<26||edgeStart.current.x>window.innerWidth-26;edgeStart.current=null;if(edge&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3){if(app)setApp(null);else if(panel)setPanel(null);}};
 useEffect(()=>{navigator.getBattery?.().then(b=>{const u=()=>setBatt(Math.round(b.level*100));u();b.onlevelchange=u})},[]);
 useEffect(()=>{const a=alarms.find(x=>x.on&&x.at===time);if(a&&rang.current!==time){rang.current=time;setAlert('Alarm '+a.at)}if(timer&&now>=timer){setTimer(0);setAlert('Timer finished')}},[now]);
 const open=id=>{setApp(id);setPanel(null);setRecents(r=>[id,...r.filter(x=>x!==id)])};
@@ -22,7 +22,7 @@ const notes=s.notify&&!s.focus?config.notifications.filter((_,i)=>!dismissed.inc
 const Icon=id=>{const [name,I,c]=APPS[id];return <button className="app" key={id} onClick={()=>open(id)}><span style={{background:c}}><I/></span>{name}</button>};
 const Notes_=()=>notes.map(n=><button className="notif" key={n.title} onClick={()=>{if(locked)setPad(true);else{setDismissed(d=>[...d,config.notifications.indexOf(n)]);open(n.app)}}}><b>{n.title}</b><span>{n.body}</span></button>);
 const A=app&&APPS[app][3];
-return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:config.wallpapers[s.wall]||config.wallpapers.Velvet}}>
+return <main><div className={'phone'+(s.big?' big-text':'')} style={{background:config.wallpapers[s.wall]||config.wallpapers.Velvet}} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
 <header><button onClick={()=>setPanel(panel==='nc'?null:'nc')} aria-label="Notification Center">{time}</button><div className="island">{player.playing&&'♪'}</div>
 <button onClick={()=>setPanel(panel==='cc'?null:'cc')} aria-label="Control Center">{s.plane?<Plane size={14}/>:<><Signal size={14}/>{s.wifi&&<Wifi size={14}/>}</>}<span className="batt">{batt}</span></button></header>
 {locked?<section className="lock" onPointerDown={down} onPointerUp={e=>moved(e)>60&&setPad(true)}>
