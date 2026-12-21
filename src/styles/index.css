@@ -89,3 +89,7 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}.lock{align-items
 @keyframes pin-glass-in{from{opacity:0;backdrop-filter:blur(0) brightness(1)}to{opacity:1;backdrop-filter:blur(18px) brightness(.72)}}
 @keyframes pin-content-in{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes lock-screen-in{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
+
+.unread-divider{display:flex;align-items:center;gap:10px;margin:15px 4px 10px;color:#e8a9bb;font-size:11px;letter-spacing:.04em}
+.unread-divider:before,.unread-divider:after{content:"";height:1px;flex:1;background:#d78ca344}
+.chat p.unread-message{position:relative;box-shadow:0 0 0 1px #d98aa633}
