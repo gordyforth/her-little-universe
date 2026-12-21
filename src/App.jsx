@@ -3,6 +3,8 @@ import {MessageCircle,Image,Music,StickyNote,CalendarDays,Video,HeartPulse,Clock
 import config from './data/config';import {useStored,useNow} from './components/ui';import usePlayer from './components/usePlayer';
 import Messages from './apps/Messages';import Photos from './apps/Photos';import MusicApp from './apps/Music';import Clock from './apps/Clock';
 import {Notes,Calendar,FaceTime,Health,Weather,Settings} from './apps/Simple';
+// Clear the one-time chat reply only when the whole phone website is restarted/reloaded.
+localStorage.removeItem('issy-reply-sent');
 const APPS={messages:['Messages',MessageCircle,'#761D32',Messages],photos:['Photos',Image,'#8d5360',Photos],music:['Music',Music,'#A8324D',MusicApp],notes:['Notes',StickyNote,'#8a7452',Notes],calendar:['Calendar',CalendarDays,'#4A101E',Calendar],facetime:['FaceTime',Video,'#3f5c4c',FaceTime],health:['Health',HeartPulse,'#96364f',Health],clock:['Clock',Clock3,'#222',Clock],weather:['Weather',CloudSun,'#3b4a68',Weather],settings:['Settings',Gear,'#55545a',Settings]};
 const DOCK=['messages','facetime','photos','music'],PAGES=[['notes','calendar','health','clock','weather','settings']];
 const DEF={wall:'Velvet',name:config.deviceName,big:false,notify:true,wifi:true,plane:false,focus:false,bright:100,vol:70};
