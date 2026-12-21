@@ -32,6 +32,6 @@ export default [
 ['her','i love you more than all my words could ever explain. sleep well, my favourite human. i will be right here when you wake up. ♡'],
 'Saturday · 23:41',
 ['me','wish you were here right now.'],
-['her','i miss youuu so much.'],
-['her','come here so i can kiss you. ♡']
+['her','come here so i can kiss you. ♡'],
+['her','i miss youuu so much.']
 ];

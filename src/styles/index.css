@@ -32,3 +32,13 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}.lock{align-items
 .issy-toast{animation:notification-drop .58s cubic-bezier(.18,.82,.25,1) both}
 @keyframes notification-drop{0%{opacity:0;transform:translate3d(0,-46px,0) scale(.97);filter:blur(3px)}65%{opacity:1;transform:translate3d(0,5px,0) scale(1)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.lock-content>.notif,.issy-toast{animation:none!important}}
+
+/* Incoming message animation: slides down from the top with a soft bounce. */
+.issy-toast{top:58px;animation:issy-notification-arrive .82s cubic-bezier(.16,1,.3,1) both!important;will-change:transform,opacity}
+@keyframes issy-notification-arrive{
+0%{opacity:0;transform:translate3d(0,-90px,0) scale(.96);filter:blur(5px)}
+58%{opacity:1;transform:translate3d(0,7px,0) scale(1.005);filter:blur(0)}
+76%{transform:translate3d(0,-3px,0) scale(1)}
+100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){.issy-toast{animation:none!important}}
