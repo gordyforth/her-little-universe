@@ -8,8 +8,11 @@ const people=[
 {name:'Group Project',preview:'Alex: i uploaded the slides',time:'Yesterday'},
 {name:'Unknown',preview:'Hey, is this still your number?',time:'Monday'}
 ];
-export default function Messages({cfg}){const [open,setOpen]=useState(false),[sent,setSent]=useStored('sent',[]),[t,setT]=useState(''),end=useRef();
+export default function Messages({cfg}){const [open,setOpen]=useState(false),[sent,setSent]=useStored('sent',[]),[t,setT]=useState(''),[autoStarted,setAutoStarted]=useState(false),[typing,setTyping]=useState(false),[typedCount,setTypedCount]=useState(0),[sentOnce,setSentOnce]=useState(false),end=useRef();
+const autoText='i miss you more, wait for me okay';
 useEffect(()=>end.current?.scrollIntoView(),[open,sent]);
+useEffect(()=>{if(!typing)return;const timer=setInterval(()=>setTypedCount(n=>{if(n+1>=autoText.length){setTyping(false);return autoText.length}return n+1}),68);return()=>clearInterval(timer)},[typing]);
+const startTyping=()=>{if(!autoStarted&&!sentOnce){setAutoStarted(true);setTyping(true)}};
 if(!open)return <Page title="Messages">
 <div className="message-list">
 <button className="message-person featured" onClick={()=>setOpen(true)}><span className="message-avatar issy-avatar">I</span><span className="message-copy"><b>Issy &lt;3</b><small>i miss youuu so much.</small></span><span className="message-meta">now <i>›</i></span></button>
@@ -17,4 +20,4 @@ if(!open)return <Page title="Messages">
 </div></Page>;
 return <Page title="Issy <3" back="Messages" onBack={()=>setOpen(false)}><div className="chat">
 {[...chat,...sent].map((m,i)=>{const unread=i>=chat.length-2&&i<chat.length&&Array.isArray(m)&&m[0]==='her';return <React.Fragment key={i}>{i===chat.length-2&&<div className="unread-divider"><span>2 unread messages</span></div>}{typeof m==='string'?<time>{m}</time>:<p className={m[0]+(unread?' unread-message':'')}>{m[1]}</p>}</React.Fragment>})}<div ref={end}/></div>
-<form className="compose" onSubmit={e=>{e.preventDefault();if(t.trim()){setSent([...sent,['me',t.trim()]]);setT('')}}}><input value={t} onChange={e=>setT(e.target.value)} placeholder="iMessage" aria-label="Message"/><button aria-label="Send"><ArrowUp size={18}/></button></form></Page>}
+<form className={'compose'+(typing?' is-typing':'')+(sentOnce?' is-sent':'')} onSubmit={e=>{e.preventDefault();if(!sentOnce&&typedCount===autoText.length){setSent([...sent,['me',autoText]]);setSentOnce(true);setT('')}}}><input value={autoStarted?autoText.slice(0,typedCount):''} onFocus={startTyping} onClick={startTyping} readOnly placeholder={sentOnce?'Sent':'iMessage'} aria-label="Message" disabled={sentOnce}/><button type="submit" aria-label="Send" disabled={!autoStarted||typing||typedCount!==autoText.length||sentOnce}><ArrowUp size={18}/></button></form></Page>}
